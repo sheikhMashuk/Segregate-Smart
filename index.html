@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="segregateSmartApp">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Segregate Smart | AngularJS Mini Project</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body ng-controller="WasteGuideController as vm">
+  <header class="hero">
+    <nav class="topbar">
+      <div class="brand">
+        <span class="brand-mark">SS</span>
+        <div>
+          <p class="brand-name">Segregate Smart</p>
+          <p class="brand-subtitle">A practical AngularJS mini project</p>
+        </div>
+      </div>
+      <a class="nav-link" href="#toolkit">Open Toolkit</a>
+    </nav>
+
+    <section class="hero-panel">
+      <div class="hero-copy">
+        <p class="eyebrow">Social impact web application</p>
+        <h1>Helping households separate waste correctly before it becomes a public problem.</h1>
+        <p class="hero-text">
+          Mixed waste creates landfill overflow, unsafe handling, and low recycling rates. This website gives simple disposal guidance for common household items without needing any login or account.
+        </p>
+        <div class="hero-actions">
+          <a class="primary-btn" href="#finder">Search disposal guide</a>
+          <a class="secondary-btn" href="#smart-assistant">Try AI helper</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <p class="card-title">What this project demonstrates</p>
+        <ul class="feature-list">
+          <li>AngularJS data binding and filtering</li>
+          <li>Dynamic item classification</li>
+          <li>OpenRouter AI assistance for unknown waste items</li>
+          <li>Local storage for a personal habit tracker</li>
+          <li>Responsive UI with accessible sections</li>
+        </ul>
+        <div class="hero-highlight">
+          <p class="highlight-label">Smart mode</p>
+          <p class="highlight-copy">When the built-in waste guide does not have an exact match, the AI assistant can suggest a category, safe disposal steps, and a practical reuse or reduction tip.</p>
+        </div>
+      </div>
+    </section>
+  </header>
+
+  <main>
+    <section class="stats-strip">
+      <article>
+        <p class="stat-number">{{ vm.items.length }}</p>
+        <p class="stat-label">Household items mapped</p>
+      </article>
+      <article>
+        <p class="stat-number">{{ vm.smartReady ? 'AI' : 'Demo' }}</p>
+        <p class="stat-label">Smart assistant mode</p>
+      </article>
+      <article>
+        <p class="stat-number">{{ vm.completedHabits() }}/{{ vm.habits.length }}</p>
+        <p class="stat-label">Weekly eco habits completed</p>
+      </article>
+      <article>
+        <p class="stat-number">{{ vm.categorySummary.length }}</p>
+        <p class="stat-label">Disposal categories explained</p>
+      </article>
+    </section>
+
+    <section class="section-shell" id="toolkit">
+      <div class="section-heading">
+        <p class="eyebrow">Problem-first design</p>
+        <h2>Why this website matters</h2>
+      </div>
+      <div class="problem-grid">
+        <article class="info-card">
+          <h3>Real issue</h3>
+          <p>Many homes do not know whether an item belongs in wet waste, dry waste, e-waste, or hazardous waste. One mistake can contaminate an entire bin.</p>
+        </article>
+        <article class="info-card">
+          <h3>Who benefits</h3>
+          <p>Residents, school students, apartment communities, and sanitation workers all benefit when segregation starts correctly at home.</p>
+        </article>
+        <article class="info-card">
+          <h3>Why no login</h3>
+          <p>The website is intentionally simple. Anyone can open it instantly, search an item, and get useful guidance in seconds.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-shell" id="finder">
+      <div class="section-heading">
+        <p class="eyebrow">Main feature</p>
+        <h2>Find the right disposal method</h2>
+      </div>
+
+      <div class="finder-panel">
+        <div class="finder-controls">
+          <label class="search-box">
+            <span>Search an item</span>
+            <input
+              type="text"
+              ng-model="vm.searchText"
+              placeholder="Example: batteries, milk packet, fruit peels"
+            >
+          </label>
+
+          <div class="chip-group">
+            <button
+              type="button"
+              class="chip"
+              ng-class="{ active: vm.activeCategory === 'All' }"
+              ng-click="vm.setCategory('All')"
+            >
+              All
+            </button>
+            <button
+              type="button"
+              class="chip"
+              ng-repeat="category in vm.categories"
+              ng-class="{ active: vm.activeCategory === category }"
+              ng-click="vm.setCategory(category)"
+            >
+              {{ category }}
+            </button>
+          </div>
+        </div>
+
+        <div class="category-row">
+          <article class="category-card" ng-repeat="category in vm.categorySummary">
+            <p class="category-name">{{ category.name }}</p>
+            <p class="category-count">{{ category.count }} items</p>
+            <p class="category-note">{{ category.note }}</p>
+          </article>
+        </div>
+
+        <div class="item-grid">
+          <article
+            class="waste-card"
+            ng-repeat="item in vm.filteredItems()"
+          >
+            <div class="card-head">
+              <div>
+                <h3>{{ item.name }}</h3>
+                <p class="category-tag">{{ item.category }}</p>
+              </div>
+              <span class="bin-badge">{{ item.bin }}</span>
+            </div>
+            <p class="card-copy"><strong>How to dispose:</strong> {{ item.disposal }}</p>
+            <p class="card-copy"><strong>Why it matters:</strong> {{ item.reason }}</p>
+            <p class="card-note">Common mistake: {{ item.mistake }}</p>
+          </article>
+
+          <article class="empty-state" ng-if="!vm.filteredItems().length">
+            <h3>No item found</h3>
+            <p>Try another keyword like paper cup, medicine strip, charger, or banana peel.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-shell dual-layout">
+      <div class="assistant-card">
+        <div class="section-heading compact">
+          <p class="eyebrow">Quick helper</p>
+          <h2>Unsure about one item?</h2>
+        </div>
+        <label class="search-box">
+          <span>Type an item name</span>
+          <input
+            type="text"
+            ng-model="vm.quickItem"
+            ng-change="vm.classifyItem()"
+            placeholder="Type any item to get a suggestion"
+          >
+        </label>
+
+        <div class="result-card" ng-if="vm.quickResult">
+          <p class="result-label">Suggested category</p>
+          <h3>{{ vm.quickResult.name }}</h3>
+          <p class="result-pill">{{ vm.quickResult.category }}</p>
+          <p>{{ vm.quickResult.disposal }}</p>
+        </div>
+
+        <div class="result-card muted" ng-if="vm.quickItem && !vm.quickResult">
+          <p class="result-label">No exact match</p>
+          <p>This demo suggests checking whether the item is organic, recyclable, electronic, or hazardous and then choosing the safest category.</p>
+        </div>
+      </div>
+
+      <div class="tips-card">
+        <div class="section-heading compact">
+          <p class="eyebrow">Why this stands out</p>
+          <h2>Useful without being complicated</h2>
+        </div>
+        <div class="value-points">
+          <article class="value-item" ng-repeat="point in vm.valuePoints">
+            <h3>{{ point.title }}</h3>
+            <p>{{ point.copy }}</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-shell" id="smart-assistant">
+      <div class="section-heading">
+        <p class="eyebrow">AI enhancement</p>
+        <h2>Smart waste guidance assistant</h2>
+      </div>
+
+      <div class="smart-shell">
+        <div class="smart-panel">
+          <p class="smart-intro">
+            Ask about any item, unusual household material, or disposal doubt. The assistant uses OpenRouter's free routing to generate a practical suggestion for this demo.
+          </p>
+
+          <div class="prompt-list">
+            <button
+              type="button"
+              class="prompt-chip"
+              ng-repeat="prompt in vm.smartPrompts"
+              ng-click="vm.useSmartPrompt(prompt)"
+            >
+              {{ prompt }}
+            </button>
+          </div>
+
+          <label class="search-box">
+            <span>Ask the AI assistant</span>
+            <textarea
+              ng-model="vm.smartQuestion"
+              placeholder="Example: I have a cracked tube light and a half-used paint can. How should I dispose of them safely?"
+            ></textarea>
+          </label>
+
+          <div class="smart-actions">
+            <button type="button" class="primary-btn action-btn" ng-click="vm.askSmartGuide()" ng-disabled="vm.smartLoading || !vm.smartQuestion.trim()">
+              {{ vm.smartLoading ? 'Thinking...' : 'Get smart guidance' }}
+            </button>
+            <p class="smart-status" ng-if="vm.smartReady">OpenRouter key detected for local use.</p>
+            <p class="smart-status warning" ng-if="!vm.smartReady">AI is optional. Add your local key file to activate it after cloning or uploading.</p>
+          </div>
+        </div>
+
+        <div class="smart-output">
+          <div class="result-card" ng-if="vm.smartAnswer">
+            <p class="result-label">AI response</p>
+            <p class="model-note" ng-if="vm.smartModelUsed">Model route used: {{ vm.smartModelUsed }}</p>
+            <pre>{{ vm.smartAnswer }}</pre>
+          </div>
+
+          <div class="result-card muted" ng-if="vm.smartError">
+            <p class="result-label">Assistant notice</p>
+            <p>{{ vm.smartError }}</p>
+          </div>
+
+          <div class="result-card muted" ng-if="!vm.smartAnswer && !vm.smartError">
+            <p class="result-label">How it helps</p>
+            <p>The AI section is useful for items not already listed in the built-in database, such as old paint, broken CFL bulbs, cracked ceramic mugs, or mixed-material packaging.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-shell" id="planner">
+      <div class="section-heading">
+        <p class="eyebrow">AngularJS + local storage</p>
+        <h2>Personal weekly improvement planner</h2>
+      </div>
+
+      <div class="planner-shell">
+        <div class="planner-summary">
+          <p class="planner-score">Progress score: {{ vm.progressScore() }}%</p>
+          <div class="progress-track">
+            <div class="progress-bar" ng-style="{ width: vm.progressScore() + '%' }"></div>
+          </div>
+          <p class="planner-note">Your checklist is saved in this browser, so the demo still feels personalized without requiring login.</p>
+        </div>
+
+        <div class="habit-list">
+          <label class="habit-item" ng-repeat="habit in vm.habits">
+            <input type="checkbox" ng-model="habit.done" ng-change="vm.saveHabits()">
+            <span>
+              <strong>{{ habit.title }}</strong>
+              <small>{{ habit.note }}</small>
+            </span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-shell">
+      <div class="section-heading">
+        <p class="eyebrow">Project conclusion</p>
+        <h2>Expected social impact</h2>
+      </div>
+      <div class="impact-panel">
+        <p>
+          This project shows how a simple AngularJS website can solve an everyday problem by improving awareness and decision-making. If used in homes, schools, or apartment communities, it can encourage cleaner waste segregation and more responsible disposal behavior.
+        </p>
+        <p>
+          The website avoids unnecessary complexity, works without authentication, and focuses on clarity, usefulness, and immediate public value.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Mini Project Topic: Waste Segregation Awareness and Disposal Assistant</p>
+    <p>Built using HTML, CSS, JavaScript, and AngularJS</p>
+  </footer>
+
+  <script src="config.example.js"></script>
+  <script src="config.local.js"></script>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
